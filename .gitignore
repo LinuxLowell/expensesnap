@@ -22,5 +22,8 @@ captures/
 *.keystore
 keystore.properties
 
+# Signed release artifacts (published via GitHub Releases, not git)
+release/
+
 # Log files
 *.log

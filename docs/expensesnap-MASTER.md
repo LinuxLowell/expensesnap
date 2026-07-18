@@ -47,7 +47,7 @@ ExpenseSnap is built MVP-first as a single-module, offline-first Android app wit
 | Phase 9 | Extended Reporting (Vendor Breakdown, EXT) | ✅ Complete | 2026-07-15 |
 | Phase 10 | Privacy, Offline & NFR Hardening | ✅ Complete | 2026-07-15 |
 | Phase 11 | Local Deployment & Testing | ✅ Complete | 2026-07-15 |
-| Phase 12 | Production Deployment | ⬜ Not Started | — |
+| Phase 12 | Production Deployment | 🔶 In Progress — signed v1.0.0 built, tagged & smoke-tested locally; publish held by user (see docs/RELEASE.md) | — |
 
 > This table is updated at the end of each phase. Do not edit manually.
 
