@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Platform theme only; all real theming happens in Compose (MaterialTheme). -->
+    <style name="Theme.ExpenseSnap" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Share-intake activity: the "no data found" modal floats over the
+         sharing app; the review screen draws its own opaque surface. -->
+    <style name="Theme.ExpenseSnap.Translucent">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

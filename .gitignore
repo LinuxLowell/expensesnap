@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+
+# Local configuration (machine-specific SDK path)
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.navigation/
+
+# Kotlin
+.kotlin/
+
+# OS files
+.DS_Store
+
+# Signing
+*.jks
+*.keystore
+keystore.properties
+
+# Log files
+*.log

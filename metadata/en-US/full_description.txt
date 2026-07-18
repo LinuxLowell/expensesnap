@@ -1,0 +1,20 @@
+ExpenseSnap is a free, open-source, privacy-first expense tracker for Android.
+
+Snap a photo of a paper receipt — or share an email receipt straight from your email app via the Android share sheet — and ExpenseSnap extracts the vendor, date, amount, category, and payment method automatically, entirely on your device. Cash purchase with no receipt? Add it manually in seconds.
+
+Features:
+
+* Single-tap receipt photo capture
+* On-device OCR extraction — no cloud services, ever
+* Share email receipts to the app via the Android share sheet
+* Manual entry for cash expenses
+* Editable review screen so you can correct any field before saving
+* Dashboard with weekly, monthly, and yearly views and a category pie chart
+* Customizable expense categories
+
+Privacy by design:
+
+* No internet permission — your data cannot leave your phone
+* No accounts, no login, no backend, no ads, no tracking
+* Receipt images are discarded after extraction; only the structured data is kept
+* Expense data is stored locally and automatically purged after 30 days
