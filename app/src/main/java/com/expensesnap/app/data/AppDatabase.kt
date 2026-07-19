@@ -18,8 +18,13 @@ class Converters {
 }
 
 @Database(
-    entities = [ExpenseEntity::class, CategoryEntity::class, CategoryKeywordEntity::class],
-    version = 2,
+    entities = [
+        ExpenseEntity::class,
+        CategoryEntity::class,
+        CategoryKeywordEntity::class,
+        ExchangeRateEntity::class,
+    ],
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -30,6 +35,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
 
     abstract fun categoryKeywordDao(): CategoryKeywordDao
+
+    abstract fun exchangeRateDao(): ExchangeRateDao
 
     companion object {
         private const val DATABASE_NAME = "expensesnap.db"
@@ -64,6 +71,34 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v2 -> v3: multi-currency (FR-20/FR-21). Every existing expense is
+         * stamped USD — exactly what v1/v2 semantics were — and the four
+         * conversion columns stay null until a conversion happens. The
+         * exchange_rates cache table schema must match what Room generates
+         * for [ExchangeRateEntity] exactly.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `expenses` ADD COLUMN `currency` TEXT NOT NULL DEFAULT 'USD'"
+                )
+                db.execSQL("ALTER TABLE `expenses` ADD COLUMN `convertedAmount` REAL")
+                db.execSQL("ALTER TABLE `expenses` ADD COLUMN `convertedTo` TEXT")
+                db.execSQL("ALTER TABLE `expenses` ADD COLUMN `conversionRate` REAL")
+                db.execSQL("ALTER TABLE `expenses` ADD COLUMN `rateDate` INTEGER")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `exchange_rates` (" +
+                        "`requestDate` INTEGER NOT NULL, " +
+                        "`base` TEXT NOT NULL, " +
+                        "`quote` TEXT NOT NULL, " +
+                        "`rate` REAL NOT NULL, " +
+                        "`rateDate` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`requestDate`, `base`, `quote`))"
+                )
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -74,7 +109,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     DATABASE_NAME,
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }

@@ -25,7 +25,7 @@ class AboutScreenTest {
         compose.setContent { AboutScreen(onBack = {}) }
 
         compose.onNodeWithText("About ExpenseSnap").assertIsDisplayed()
-        compose.onNodeWithText("Your data never leaves this device.").assertIsDisplayed()
+        compose.onNodeWithText("Your expense data never leaves this device.").assertIsDisplayed()
 
         val context = ApplicationProvider.getApplicationContext<Context>()
         val version = context.packageManager

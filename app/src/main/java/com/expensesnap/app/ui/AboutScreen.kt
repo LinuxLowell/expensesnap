@@ -23,9 +23,11 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Privacy disclosure screen (NFR-1/NFR-8 transparency): states plainly that
- * nothing leaves the device and how data is handled. Static text only — the
- * guarantees themselves are enforced by the missing INTERNET permission,
- * FR-12's image deletion, and the 30-day purge worker.
+ * expense data never leaves the device and how data is handled, including
+ * the one optional, off-by-default network feature (FR-21 exchange-rate
+ * lookups). Static text only — the guarantees themselves are enforced by
+ * the opt-in gating in Settings, FR-12's image deletion, and the 30-day
+ * purge worker.
  */
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -51,13 +53,15 @@ fun AboutScreen(onBack: () -> Unit) {
 
         Text("Your privacy", style = MaterialTheme.typography.titleMedium)
         Text(
-            text = "Your data never leaves this device.",
+            text = "Your expense data never leaves this device.",
             style = MaterialTheme.typography.bodyLarge,
         )
         PrivacyPoint(
-            "ExpenseSnap has no internet access. The app does not request the " +
-                "Android internet permission, so the operating system itself " +
-                "prevents it from sending anything anywhere."
+            "ExpenseSnap makes no network connections unless you opt in to " +
+                "online currency conversion in Settings (off by default). Even " +
+                "then, only currency codes and a date are sent to look up an " +
+                "exchange rate — never your receipts, amounts, vendors, or " +
+                "anything else."
         )
         PrivacyPoint(
             "Receipt photos are read on-device and deleted immediately after " +

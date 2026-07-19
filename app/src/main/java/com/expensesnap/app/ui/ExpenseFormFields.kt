@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.expensesnap.app.data.CategoryEntity
+import com.expensesnap.app.data.Currency
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -43,6 +44,11 @@ fun formatUtcDate(millis: Long): String =
  * dropdown, and payment method — shared by the extraction review screen,
  * manual entry, and expense editing so the fields and their validation
  * display stay identical everywhere.
+ *
+ * Multi-currency (FR-20): the currency selector renders ONLY when
+ * [currencyEnabled] — with the feature off the form is pixel-identical to
+ * v1. A null [currency] while enabled means "not identified yet"; the field
+ * shows "Select currency" and [currencyError] marks a blocked save.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,9 +67,14 @@ fun ExpenseFormFields(
     onCategoryChange: (String?) -> Unit,
     paymentMethod: String,
     onPaymentMethodChange: (String) -> Unit,
+    currencyEnabled: Boolean = false,
+    currency: Currency? = null,
+    onCurrencyChange: (Currency) -> Unit = {},
+    currencyError: Boolean = false,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var categoryMenuExpanded by remember { mutableStateOf(false) }
+    var currencyMenuExpanded by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedTextField(
@@ -93,10 +104,58 @@ fun ExpenseFormFields(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        if (currencyEnabled) {
+            ExposedDropdownMenuBox(
+                expanded = currencyMenuExpanded,
+                onExpandedChange = { currencyMenuExpanded = it },
+            ) {
+                OutlinedTextField(
+                    value = currency?.let { "${it.code} — ${it.displayName}" }
+                        ?: "Select currency",
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Currency *") },
+                    isError = currencyError,
+                    supportingText = if (currencyError) {
+                        { Text("Select the currency for this expense") }
+                    } else null,
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = currencyMenuExpanded)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(),
+                )
+                ExposedDropdownMenu(
+                    expanded = currencyMenuExpanded,
+                    onDismissRequest = { currencyMenuExpanded = false },
+                ) {
+                    Currency.SUPPORTED.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text("${option.code} — ${option.displayName}") },
+                            onClick = {
+                                onCurrencyChange(option)
+                                currencyMenuExpanded = false
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
         OutlinedTextField(
             value = amountText,
             onValueChange = onAmountChange,
-            label = { Text("Amount (USD) *") },
+            label = {
+                // Feature off keeps the exact v1 label.
+                Text(
+                    if (currencyEnabled) {
+                        "Amount (${currency?.code ?: "currency not set"}) *"
+                    } else {
+                        "Amount (USD) *"
+                    }
+                )
+            },
             isError = amountError,
             supportingText = if (amountError) {
                 { Text("Enter a valid amount greater than zero") }

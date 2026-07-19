@@ -24,12 +24,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.expensesnap.app.viewmodel.ManualEntryViewModel
 
 /**
- * Manual cash-expense entry form (FR-5): vendor, date, amount (USD), category
- * (from the seeded/managed list), and optional payment method.
+ * Manual cash-expense entry form (FR-5): vendor, date, amount, category
+ * (from the seeded/managed list), and optional payment method. With
+ * multi-currency enabled (FR-20) a currency selector appears, pre-set to
+ * the primary currency; [onSaved]'s argument is an optional conversion
+ * notice (null when there is nothing to add).
  */
 @Composable
 fun ManualEntryScreen(
-    onSaved: () -> Unit,
+    onSaved: (conversionNotice: String?) -> Unit,
     onCancel: () -> Unit,
     viewModel: ManualEntryViewModel = viewModel(factory = ManualEntryViewModel.Factory),
 ) {
@@ -60,7 +63,19 @@ fun ManualEntryScreen(
             onCategoryChange = viewModel::onCategoryChange,
             paymentMethod = form.paymentMethod,
             onPaymentMethodChange = viewModel::onPaymentMethodChange,
+            currencyEnabled = viewModel.currencyEnabled,
+            currency = form.currency,
+            onCurrencyChange = viewModel::onCurrencyChange,
+            currencyError = form.currencyError,
         )
+
+        viewModel.conversionUnavailableNotice?.let { notice ->
+            Text(
+                notice,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
 
         Spacer(Modifier.height(8.dp))
 

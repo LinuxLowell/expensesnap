@@ -43,6 +43,7 @@ import com.expensesnap.app.ui.HomeScreen
 import com.expensesnap.app.ui.ManualEntryScreen
 import com.expensesnap.app.ui.ReportsScreen
 import com.expensesnap.app.ui.ReviewConfirmScreen
+import com.expensesnap.app.ui.SettingsScreen
 import com.expensesnap.app.ui.rememberCameraGuardedAction
 import com.expensesnap.app.viewmodel.DashboardViewModel.Period
 import com.expensesnap.app.viewmodel.ExtractionViewModel
@@ -57,6 +58,7 @@ object Routes {
     const val DASHBOARD = "dashboard"
     const val REPORTS = "reports"
     const val ABOUT = "about"
+    const val SETTINGS = "settings"
 
     /** Route patterns with arguments (FR-17/FR-18). */
     const val EXPENSES = "expenses?period={period}"
@@ -129,11 +131,15 @@ fun ExpenseSnapApp(startDestination: String? = null) {
                             onAddManually = { navController.navigate(Routes.MANUAL_ENTRY) },
                             onViewDashboard = { navController.navigate(Routes.DASHBOARD) },
                             onManageCategories = { navController.navigate(Routes.CATEGORIES) },
+                            onSettings = { navController.navigate(Routes.SETTINGS) },
                             onAbout = { navController.navigate(Routes.ABOUT) },
                         )
                     }
                     composable(Routes.ABOUT) {
                         AboutScreen(onBack = { popToHome() })
+                    }
+                    composable(Routes.SETTINGS) {
+                        SettingsScreen(onBack = { popToHome() })
                     }
                     composable(Routes.CAPTURE) {
                         CaptureScreen(
@@ -148,7 +154,12 @@ fun ExpenseSnapApp(startDestination: String? = null) {
                     }
                     composable(Routes.MANUAL_ENTRY) {
                         ManualEntryScreen(
-                            onSaved = { popToHome() },
+                            onSaved = { conversionNotice ->
+                                conversionNotice?.let {
+                                    scope.launch { snackbarHostState.showSnackbar(it) }
+                                }
+                                popToHome()
+                            },
                             onCancel = { popToHome() },
                         )
                     }
@@ -212,9 +223,11 @@ fun ExpenseSnapApp(startDestination: String? = null) {
                     ) { entry ->
                         ExpenseEditScreen(
                             expenseId = requireNotNull(entry.arguments?.getString("expenseId")),
-                            onSaved = {
+                            onSaved = { conversionNotice ->
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("Expense updated")
+                                    snackbarHostState.showSnackbar(
+                                        conversionNotice ?: "Expense updated"
+                                    )
                                 }
                                 navController.popBackStack()
                             },
@@ -225,9 +238,13 @@ fun ExpenseSnapApp(startDestination: String? = null) {
                         ExtractionFlow(
                             extractionViewModel = extractionViewModel,
                             navController = navController,
-                            onSaved = {
+                            onSaved = { conversionNotice ->
                                 extractionViewModel.reset()
-                                scope.launch { snackbarHostState.showSnackbar("Expense saved") }
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        conversionNotice ?: "Expense saved"
+                                    )
+                                }
                                 popToHome()
                             },
                             onCancel = {
@@ -248,7 +265,7 @@ fun ExpenseSnapApp(startDestination: String? = null) {
 private fun ExtractionFlow(
     extractionViewModel: ExtractionViewModel,
     navController: NavHostController,
-    onSaved: () -> Unit,
+    onSaved: (conversionNotice: String?) -> Unit,
     onCancel: () -> Unit,
 ) {
     val state by extractionViewModel.state.collectAsState()

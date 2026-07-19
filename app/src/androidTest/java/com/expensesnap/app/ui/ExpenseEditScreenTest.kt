@@ -75,7 +75,7 @@ class ExpenseEditScreenTest {
         database.close()
     }
 
-    private fun setEditContent(onSaved: () -> Unit = {}) {
+    private fun setEditContent(onSaved: (String?) -> Unit = {}) {
         compose.setContent {
             ExpenseEditScreen(
                 expenseId = expense.id,

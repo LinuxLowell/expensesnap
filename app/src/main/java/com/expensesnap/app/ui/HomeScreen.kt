@@ -66,6 +66,7 @@ fun HomeScreen(
     onAddManually: () -> Unit,
     onViewDashboard: () -> Unit,
     onManageCategories: () -> Unit,
+    onSettings: () -> Unit = {},
     onAbout: () -> Unit,
 ) {
     var permissionDenied by remember { mutableStateOf(false) }
@@ -119,6 +120,9 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
         TextButton(onClick = onManageCategories) {
             Text("Manage Categories")
+        }
+        TextButton(onClick = onSettings) {
+            Text("Settings")
         }
         TextButton(onClick = onAbout) {
             Text("About & Privacy")

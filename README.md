@@ -5,8 +5,7 @@ A free, open-source, privacy-first expense tracker for Android.
 Snap a photo of a paper receipt — or share an email receipt to the app via the
 Android share sheet — and ExpenseSnap extracts the vendor, date, amount,
 category, and payment method **entirely on your device**. No backend, no
-accounts, no ads, no tracking, and no `INTERNET` permission: your financial
-data physically cannot leave your phone.
+accounts, no ads, no tracking: your financial data never leaves your phone.
 
 ## Features (v1)
 
@@ -19,13 +18,19 @@ data physically cannot leave your phone.
 - **Custom categories** (add, rename, delete)
 - **Automatic 30-day data retention** — expenses are purged after 30 days;
   receipt images are discarded immediately after extraction
+- **Multi-currency (optional, off by default)** — track expenses in USD, EUR,
+  or COP, with dashboard totals in your primary currency
 
 ## Privacy by design
 
-- The app manifest declares **no `INTERNET` permission**, so no network calls
-  are possible at the OS level.
 - All data lives in a local on-device database and is never transmitted
   anywhere.
+- The app makes **no network connections by default**. The single optional
+  network feature — online exchange-rate lookup for multi-currency
+  conversion — is off until you explicitly enable it in Settings after an
+  in-app disclosure, and even then it only ever sends two currency codes and
+  a date (never receipts, amounts, vendors, or anything else).
+- Exchange rates are cached on-device, so conversions keep working offline.
 - No Google Play Services dependency. Distributed via GitHub Releases and
   F-Droid only.
 

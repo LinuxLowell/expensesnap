@@ -5,13 +5,16 @@ import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 
 /**
- * NFR-1 enforcement for debug builds: the app must never touch the network.
+ * NFR-1 enforcement for debug builds. Since FR-21 the app holds the
+ * INTERNET permission for one purpose — opt-in exchange-rate lookups, which
+ * run on a background dispatcher — so this guard can no longer promise
+ * "no network ever". What it still enforces loudly in debug builds:
  *
- * The OS-level guarantee is the absence of the INTERNET permission — any
- * network call would fail with a SecurityException even in release builds.
- * This guard exists on top of that so debug builds fail loudly and
- * attributably (a StrictMode NetworkViolation naming the call site) instead
- * of surfacing as some library's swallowed SecurityException.
+ *  - No network on the MAIN thread, ever (penaltyDeathOnNetwork): the rate
+ *    client is IO-dispatched, so any main-thread violation is a bug.
+ *  - Every socket the process opens is logged (UntaggedSocketViolation /
+ *    CleartextNetworkViolation), so the network audit can grep logcat and
+ *    verify the ONLY connections are the rate lookups the user opted into.
  */
 object NetworkGuard {
 

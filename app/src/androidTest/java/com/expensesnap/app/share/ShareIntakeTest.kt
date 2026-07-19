@@ -141,16 +141,17 @@ class ShareIntakeTest {
     }
 
     /**
-     * The no-network AC is enforced at the OS level: the merged manifest
-     * declares no INTERNET permission, so no code path — including share
-     * parsing — can open a socket.
+     * Revised for FR-21: INTERNET now exists in the merged manifest (opt-in
+     * exchange-rate lookups), but share parsing still runs with no way to
+     * even observe connectivity; PrivacyAuditTest owns the full
+     * network-posture audit.
      */
     @Test
-    fun appHoldsNoInternetPermission() {
+    fun appCannotObserveConnectivity() {
         assertEquals(
             PackageManager.PERMISSION_DENIED,
             app.packageManager.checkPermission(
-                android.Manifest.permission.INTERNET,
+                android.Manifest.permission.ACCESS_NETWORK_STATE,
                 app.packageName,
             ),
         )

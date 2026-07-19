@@ -187,13 +187,16 @@ class OcrExtractionTest {
     }
 
     @Test
-    fun appHoldsNoInternetPermission() {
-        // NFR-1 guard: extraction cannot phone home if the permission that
-        // networking requires does not exist in the merged manifest.
+    fun appCannotObserveConnectivity() {
+        // NFR-1 guard, revised for FR-21: the app now holds INTERNET for the
+        // opt-in exchange-rate lookups, but extraction still cannot phone
+        // home selectively — the app must not even be able to observe
+        // connectivity state. (Network behavior gating is covered by
+        // PrivacyAuditTest and the CurrencyConverter unit tests.)
         assertEquals(
             PackageManager.PERMISSION_DENIED,
             context.packageManager.checkPermission(
-                android.Manifest.permission.INTERNET,
+                android.Manifest.permission.ACCESS_NETWORK_STATE,
                 context.packageName,
             ),
         )

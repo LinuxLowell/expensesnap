@@ -60,8 +60,12 @@ class ShareReceiveActivity : ComponentActivity() {
                             // No receipt image exists on the share path.
                             imagePath = null,
                             source = ExpenseSource.EMAIL_SHARE,
-                            onSaved = {
-                                Toast.makeText(this, "Expense saved", Toast.LENGTH_SHORT).show()
+                            onSaved = { conversionNotice ->
+                                Toast.makeText(
+                                    this,
+                                    conversionNotice ?: "Expense saved",
+                                    Toast.LENGTH_LONG,
+                                ).show()
                                 finish()
                             },
                             onCancel = { finish() },

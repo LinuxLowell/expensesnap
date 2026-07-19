@@ -30,12 +30,19 @@ import com.expensesnap.app.viewmodel.ReviewViewModel
  * Editable review/confirm screen (FR-7): shows the fields extracted from a
  * captured receipt, lets the user correct any of them, and saves via
  * [ReviewViewModel] (which then discards the temporary image, FR-12).
+ *
+ * Multi-currency (FR-20): when detection couldn't identify the receipt's
+ * currency, a prompt asks the user to pick one from the supported list —
+ * the record cannot be saved until they do.
+ *
+ * [onSaved]'s argument is an optional conversion notice to show with the
+ * save confirmation (null when there is nothing to add).
  */
 @Composable
 fun ReviewConfirmScreen(
     fields: ExtractedFields,
     imagePath: String?,
-    onSaved: () -> Unit,
+    onSaved: (conversionNotice: String?) -> Unit,
     onCancel: () -> Unit,
     source: ExpenseSource = ExpenseSource.PHOTO,
     viewModel: ReviewViewModel = viewModel(factory = ReviewViewModel.Factory),
@@ -58,6 +65,15 @@ fun ReviewConfirmScreen(
             style = MaterialTheme.typography.bodyMedium,
         )
 
+        if (viewModel.currencyEnabled && form.currencyUnidentified && form.currency == null) {
+            Text(
+                "We couldn't tell which currency this receipt uses. " +
+                    "Please select it below before saving.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
         ExpenseFormFields(
             vendor = form.vendor,
             onVendorChange = viewModel::onVendorChange,
@@ -73,7 +89,19 @@ fun ReviewConfirmScreen(
             onCategoryChange = viewModel::onCategoryChange,
             paymentMethod = form.paymentMethod,
             onPaymentMethodChange = viewModel::onPaymentMethodChange,
+            currencyEnabled = viewModel.currencyEnabled,
+            currency = form.currency,
+            onCurrencyChange = viewModel::onCurrencyChange,
+            currencyError = form.currencyError,
         )
+
+        viewModel.conversionUnavailableNotice?.let { notice ->
+            Text(
+                notice,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
 
         if (form.saveFailed) {
             Text(

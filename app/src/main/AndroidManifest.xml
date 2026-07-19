@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- NFR-1: no INTERNET permission is declared anywhere in this manifest.
-     Omitting it guarantees at the OS level that no expense data can leave the device. -->
+<!-- NFR-1 (revised for FR-21): INTERNET is held for exactly one purpose —
+     optional exchange-rate lookups (currency codes + a date, nothing else),
+     gated behind two OFF-by-default Settings toggles and an explicit user
+     disclosure. Expense data, receipt images, and personal information are
+     never transmitted; there is no other network code path in the app, and
+     PrivacyAuditTest verifies no further network permission sneaks in. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -10,6 +14,10 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- FR-21: exchange-rate lookups only. See the note at the top of this
+         file; every use is behind the user's explicit opt-in. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- NFR-1 hardening (Phase 10): WorkManager merges in
          ACCESS_NETWORK_STATE for network-constrained jobs. The purge worker

@@ -26,6 +26,9 @@ class FieldExtractor {
             dateMillis = extractDateMillis(rawText),
             amount = extractAmount(lines),
             paymentMethod = extractPaymentMethod(rawText),
+            // Always detected; consumers ignore it while multi-currency is
+            // off, so feature-off behavior is unchanged (FR-20).
+            currency = CurrencyDetector.detect(rawText),
         )
     }
 

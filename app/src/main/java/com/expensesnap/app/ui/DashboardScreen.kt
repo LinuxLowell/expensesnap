@@ -21,10 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.expensesnap.app.viewmodel.DashboardViewModel
 import com.expensesnap.app.viewmodel.DashboardViewModel.Period
-import java.text.NumberFormat
-import java.util.Locale
-
-private val CURRENCY = NumberFormat.getCurrencyInstance(Locale.US)
 
 /**
  * Spending dashboard (FR-13/FR-14): opens on the current week's total and
@@ -32,6 +28,10 @@ private val CURRENCY = NumberFormat.getCurrencyInstance(Locale.US)
  * both. A period with no expenses shows [EmptyStateView] instead.
  * "View All Expenses" opens the expense list scoped to the period currently
  * on screen (FR-17).
+ *
+ * Multi-currency (FR-20/FR-21): the total and pie chart are always in the
+ * primary currency; expenses that can't be converted yet are excluded and
+ * called out below the chart, never silently mixed in.
  */
 @Composable
 fun DashboardScreen(
@@ -68,7 +68,7 @@ fun DashboardScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = CURRENCY.format(state.total),
+                    text = formatAmount(state.total, state.primaryCurrency.code),
                     style = MaterialTheme.typography.displaySmall,
                     modifier = Modifier.testTag("dashboard-total"),
                 )
@@ -85,6 +85,22 @@ fun DashboardScreen(
                         .height(320.dp),
                 )
             }
+        }
+
+        if (state.unconvertedCount > 0) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "${state.unconvertedCount} expense" +
+                    (if (state.unconvertedCount == 1) "" else "s") +
+                    " in another currency " +
+                    (if (state.unconvertedCount == 1) "is" else "are") +
+                    " not included — no exchange rate to " +
+                    "${state.primaryCurrency.code} yet. Open the expense to " +
+                    "retry or enter a rate.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("dashboard-unconverted-note"),
+            )
         }
 
         Spacer(Modifier.height(24.dp))

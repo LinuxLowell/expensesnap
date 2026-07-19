@@ -12,6 +12,14 @@ data class ExtractedFields(
     val amount: Double? = null,
     val categoryId: String? = null,
     val paymentMethod: String? = null,
+    /**
+     * Detected currency, or null when the text had no unambiguous marker
+     * (FR-20). Consumers ignore it while multi-currency is off; when on, a
+     * null makes the review screen require an explicit selection — never a
+     * guess. Deliberately excluded from [isEmpty]: a currency symbol alone
+     * is not expense data.
+     */
+    val currency: com.expensesnap.app.data.Currency? = null,
 ) {
     val isEmpty: Boolean
         get() = vendor == null && dateMillis == null && amount == null &&

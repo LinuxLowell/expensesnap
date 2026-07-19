@@ -21,10 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.expensesnap.app.viewmodel.DashboardViewModel.Period
 import com.expensesnap.app.viewmodel.ReportsViewModel
-import java.text.NumberFormat
-import java.util.Locale
-
-private val CURRENCY = NumberFormat.getCurrencyInstance(Locale.US)
 
 // Reports offer only these two periods (FR-16); Week stays dashboard-only.
 private val REPORT_PERIODS = listOf(Period.MONTH, Period.YEAR)
@@ -74,7 +70,7 @@ fun ReportsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = CURRENCY.format(state.total),
+                        text = formatAmount(state.total, state.primaryCurrency.code),
                         style = MaterialTheme.typography.displaySmall,
                         modifier = Modifier.testTag("report-total"),
                     )
@@ -83,19 +79,37 @@ fun ReportsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (state.unconvertedCount > 0) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "${state.unconvertedCount} expense" +
+                                (if (state.unconvertedCount == 1) "" else "s") +
+                                " in another currency " +
+                                (if (state.unconvertedCount == 1) "is" else "are") +
+                                " not included — no exchange rate to " +
+                                "${state.primaryCurrency.code} yet.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
 
                 Text("By Category", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    state.byCategory.forEach { row -> BreakdownRow(row) }
+                    state.byCategory.forEach { row ->
+                        BreakdownRow(row, state.primaryCurrency.code)
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
 
                 Text("By Vendor", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
-                VendorBreakdownList(state.byVendor)
+                VendorBreakdownList(
+                    state.byVendor,
+                    currencyCode = state.primaryCurrency.code,
+                )
             }
         }
 

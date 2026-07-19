@@ -31,16 +31,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.expensesnap.app.data.ExpenseEntity
 import com.expensesnap.app.viewmodel.DashboardViewModel.Period
 import com.expensesnap.app.viewmodel.ExpenseListViewModel
-import java.text.NumberFormat
-import java.util.Locale
-
-private val CURRENCY = NumberFormat.getCurrencyInstance(Locale.US)
 
 /**
  * All saved expenses in the selected period (FR-17), most recent first, with
  * the same Week/Month/Year selector as the dashboard. Tapping a row opens
  * the edit screen; each row's Delete goes through a confirmation dialog —
  * never a silent delete.
+ *
+ * Multi-currency: each row shows the ORIGINAL amount in its own currency
+ * (that is the auditable truth of the receipt), with the stored converted
+ * amount as a secondary "≈" line when one exists. USD-only data renders
+ * exactly as it did before the feature existed.
  */
 @Composable
 fun ExpenseListScreen(
@@ -111,7 +112,7 @@ fun ExpenseListScreen(
             text = {
                 Text(
                     "This permanently deletes ${expense.vendor} " +
-                        "(${CURRENCY.format(expense.amount)}, " +
+                        "(${formatAmount(expense.amount, expense.currency)}, " +
                         "${formatUtcDate(expense.date)})."
                 )
             },
@@ -155,10 +156,21 @@ private fun ExpenseRowItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            text = CURRENCY.format(expense.amount),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = formatAmount(expense.amount, expense.currency),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            val converted = expense.convertedAmount
+            val convertedTo = expense.convertedTo
+            if (converted != null && convertedTo != null && convertedTo != expense.currency) {
+                Text(
+                    text = "≈ ${formatAmount(converted, convertedTo)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Spacer(Modifier.width(8.dp))
         TextButton(
             onClick = onDelete,

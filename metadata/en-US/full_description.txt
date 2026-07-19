@@ -11,10 +11,11 @@ Features:
 * Editable review screen so you can correct any field before saving
 * Dashboard with weekly, monthly, and yearly views and a category pie chart
 * Customizable expense categories
+* Optional multi-currency support (USD, EUR, COP) with dashboard totals in your primary currency — off by default
 
 Privacy by design:
 
-* No internet permission — your data cannot leave your phone
+* No network connections by default. The one optional network feature — exchange-rate lookup for currency conversion — stays off until you enable it after an in-app disclosure, and it only ever sends two currency codes and a date. Your receipts, amounts, and vendors never leave your phone.
 * No accounts, no login, no backend, no ads, no tracking
 * Receipt images are discarded after extraction; only the structured data is kept
 * Expense data is stored locally and automatically purged after 30 days
